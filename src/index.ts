@@ -34,6 +34,19 @@ export function createStreamHealer(healers: readonly MarkdownHealer[] = createDe
   };
 }
 
+/**
+ * Converts text chunks into cumulative healed Markdown previews.
+ * Replace the previous preview with each output instead of appending it.
+ */
+export function createMarkdownHealStream(healers: readonly MarkdownHealer[] = createDefaultHealers()): TransformStream<string, string> {
+  const stream = createStreamHealer(healers);
+  return new TransformStream<string, string>({
+    transform(chunk, controller) {
+      controller.enqueue(stream.push(chunk));
+    },
+  });
+}
+
 export {
   codeFenceHealer, createDefaultHealers, emphasisHealer, inlineCodeHealer, linksImagesHealer, mathBlockHealer, tablesHealer,
 } from './healers/registry.js';

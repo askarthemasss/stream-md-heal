@@ -39,6 +39,29 @@ stream.push('```ts\nconst x = ');
 stream.current(); // '```ts\nconst x = \n```'
 ```
 
+### Web Streams
+
+`createMarkdownHealStream()` accepts a stream of text chunks and emits the
+full healed Markdown preview after each chunk. Replace the previous preview,
+rather than appending each output.
+
+```ts
+import { createMarkdownHealStream } from 'stream-md-heal';
+
+// Given a streaming Fetch Response:
+if (!response.body) throw new Error('Response has no body');
+const previews = response.body
+  .pipeThrough(new TextDecoderStream())
+  .pipeThrough(createMarkdownHealStream());
+
+for await (const preview of previews) {
+  // Render preview as the full Markdown document so far.
+}
+```
+
+It uses the standard Web `TransformStream` API without Node-specific imports.
+Pass a custom healer array if needed, as with `createStreamHealer()`.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add a healer pass in `src/healers/`.
